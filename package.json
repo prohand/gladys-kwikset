@@ -2,7 +2,7 @@
   "name": "gladys-kwikset",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Kwikset smart locks for Gladys Assistant: lock, unlock, status and battery.",
   "type": "module",
   "main": "index.js",
   "scripts": {

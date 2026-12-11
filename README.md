@@ -2,11 +2,13 @@
 
 Kwikset smart locks: lock, unlock, status and battery
 
-_Intégration Kwikset pour Gladys Assistant._
+_Serrures connectées Kwikset pour Gladys Assistant : verrouillage, déverrouillage, état et batterie._
+
+The integration signs in to the Kwikset cloud (the locks have no local API), like the Kwikset app and the Home Assistant integration, then publishes one Gladys device per lock (lock/unlock, battery), scene triggers and actions, and a dashboard widget.
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 
-> Status: in development. Follow the progress in the [issues](https://github.com/prohand/gladys-kwikset/issues).
+> Status: first version. Follow the progress in the [issues](https://github.com/prohand/gladys-kwikset/issues).
 
 ## Install
 

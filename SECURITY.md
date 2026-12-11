@@ -17,7 +17,7 @@ Include, when you can:
 
 - the version of the integration and of Gladys;
 - what an attacker can do, and the steps to reproduce it;
-- the log lines that help (remove tokens, passwords and addresses first).
+- the log lines that help (remove tokens, passwords, verification codes and addresses first).
 
 The fix ships as a new version of the integration, and the advisory is published
 once users can update.
@@ -26,6 +26,11 @@ once users can update.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+The integration stores your Kwikset session (refresh tokens) in the Gladys
+configuration of the integration, never in its logs; your password stays in
+the configuration you typed it in and is only sent to the Kwikset cloud.
+
 Out of scope: Gladys Assistant itself (report to
 [GladysAssistant/Gladys](https://github.com/GladysAssistant/Gladys/security)) and
-the third-party services and APIs this integration talks to.
+the third-party services and APIs this integration talks to (the Kwikset cloud:
+report to Kwikset).

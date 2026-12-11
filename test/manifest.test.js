@@ -6,8 +6,9 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { DEVICE_BLUEPRINTS, SCENE_TRIGGER_KEYS } from '../src/devices/index.js';
+import { SCENE_TRIGGERS } from '../src/hub.js';
 import { SCENE_ACTIONS } from '../src/scenes.js';
 import { WIDGETS } from '../src/widgets.js';
 import { DEFAULT_CONFIG } from '../src/config.js';
@@ -29,8 +30,14 @@ const allFields = [
   ...(manifest.widgets ?? []).flatMap((widget) => widget.settings ?? []),
 ];
 
-// Actions registered outside the blueprints (see index.js).
-const REGISTRY_LEVEL_ACTIONS = ['identify'];
+// Manifest actions index.js registers with gladys.onAction.
+const HANDLED_ACTIONS = ['sign_in', 'verify_code'];
+
+// Scene triggers the hub fires with gladys.publishSceneEvent.
+const SCENE_TRIGGER_KEYS = Object.values(SCENE_TRIGGERS);
+
+// Languages every multi-language text of the manifest carries.
+const LANGUAGES = ['en', 'fr', 'de', 'es'];
 
 // Manifest fields older Gladys releases reject as unknown, with the first
 // release accepting them. The store validator refuses a manifest whose
@@ -57,14 +64,52 @@ function isAtLeast(version, required) {
   return true;
 }
 
-test('every manifest action has a registered handler', () => {
-  const handled = new Set([
-    ...DEVICE_BLUEPRINTS.flatMap((bp) => Object.keys(bp.actions ?? {})),
-    ...REGISTRY_LEVEL_ACTIONS,
-  ]);
-  for (const action of manifest.actions ?? []) {
-    assert.ok(handled.has(action.key), `manifest action "${action.key}" has no handler`);
+test('every manifest action has a registered handler, and vice versa', () => {
+  assert.deepEqual(keysOf(manifest.actions).sort(), [...HANDLED_ACTIONS].sort());
+  const index = readFileSync(new URL('../index.js', import.meta.url), 'utf8');
+  for (const key of HANDLED_ACTIONS) {
+    assert.ok(index.includes(`gladys.onAction('${key}'`), `index.js registers "${key}"`);
   }
+});
+
+test('every multi-language text of the manifest speaks en, fr, de and es', () => {
+  const TEXT_KEYS = new Set(['label', 'description', 'placeholder']);
+  const missing = [];
+  const walk = (node, path) => {
+    if (Array.isArray(node)) {
+      node.forEach((item, i) => walk(item, `${path}[${i}]`));
+      return;
+    }
+    if (!node || typeof node !== 'object') {
+      return;
+    }
+    for (const [key, value] of Object.entries(node)) {
+      if (TEXT_KEYS.has(key) && value && typeof value === 'object' && !Array.isArray(value)) {
+        for (const lang of LANGUAGES) {
+          if (typeof value[lang] !== 'string' || value[lang].length === 0) {
+            missing.push(`${path}.${key}.${lang}`);
+          }
+        }
+      } else {
+        walk(value, `${path}.${key}`);
+      }
+    }
+  };
+  walk(manifest, 'manifest');
+  assert.deepEqual(missing, []);
+});
+
+test('the integration reaches the locks through the Kwikset cloud only', () => {
+  // Kwikset locks expose no local API: no "prefer local" toggle to honor.
+  assert.deepEqual(manifest.transports, ['cloud']);
+});
+
+test('declaring countries requires Gladys >= 5.3.0', () => {
+  assert.ok(Array.isArray(manifest.countries) && manifest.countries.length > 0);
+  for (const country of manifest.countries) {
+    assert.match(country, /^[A-Z]{2}$/, `"${country}" is an ISO 3166-1 alpha-2 code`);
+  }
+  assert.ok(isAtLeast(minGladysVersion(), [5, 3, 0]), manifest.gladys_version);
 });
 
 test('declaring catalog categories requires Gladys >= 4.86.0', () => {

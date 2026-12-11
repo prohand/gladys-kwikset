@@ -1,41 +1,43 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
+// Scene actions (manifest `scene_actions`, SDK v0.14+, Gladys 5.1+).
 //
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
+// Locking or unlocking ONE lock needs no action of its own: the lock feature
+// is a standard Gladys device feature, driven by the core "Control a device"
+// action. These actions add what the core cannot do:
+//   - lock_all_locks: lock every lock of the account in one step (bedtime,
+//     leaving home), and say how many moved;
+//   - refresh_locks: read every lock now, then gate the next actions on the
+//     outputs ("if a lock is still unlocked, send a notification").
 //
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// `fields` arrive resolved by the core; the handler resolves the declared
+// `outputs`. Throwing fails this action only, the scene goes on.
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
 
 const logger = createLogger({ name: 'scenes' });
 
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async lock_all_locks(hub) {
+    logger.info('Scene action lock_all_locks');
+    const { locked, failed } = await hub.lockAll();
+    const summary = hub.summary();
+    return {
+      locked_count: locked,
+      failed_count: failed,
+      all_locked: summary.total > 0 && summary.locked === summary.total,
+    };
+  },
+
+  async refresh_locks(hub) {
+    logger.info('Scene action refresh_locks');
+    const summary = await hub.refreshAll();
+    return {
+      all_locked: summary.total > 0 && summary.locked === summary.total,
+      unlocked_count: summary.unlocked,
+      jammed_count: summary.jammed,
+      // -1 when no lock reports its battery: outputs are scalars, never null.
+      lowest_battery: summary.lowestBattery ?? -1,
+    };
   },
 };

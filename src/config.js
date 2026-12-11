@@ -1,45 +1,82 @@
 // -----------------------------------------------------------------------------
 // Integration configuration.
 //
-// The configuration is filled in by the user in Gladys, from the `config_schema`
-// declared in `gladys-assistant-integration.json`. The SDK fetches it for you
-// (`gladys.getConfig()`) and notifies you of every change through
-// `gladys.onConfigUpdated()`.
-//
-// This module only provides defaults and normalizes the received object, so the
-// rest of the code never has to deal with `undefined`.
+// The user fills in the `config_schema` of `gladys-assistant-integration.json`;
+// the SDK fetches it (`gladys.getConfig()`) and notifies every change
+// (`gladys.onConfigUpdated()`). This module provides the defaults and
+// normalizes the received object, so the rest of the code never deals with
+// `undefined` or strings typed in a form.
 // -----------------------------------------------------------------------------
 
-// Defaults: they MUST stay consistent with the `default` values declared in the
-// `config_schema` of the manifest.
-export const DEFAULT_CONFIG = {
-  latitude: 48.8566, // Paris
-  longitude: 2.3522,
-  unit: 'celsius', // 'celsius' | 'fahrenheit'
-  // Seconds between two reads of the polled sensors. Gladys polls at most once
-  // a minute: slower intervals are applied by skipping polls (see
-  // createPoller in src/devices/index.js).
-  poll_frequency: 300,
-  // Reserved key (NOT in config_schema): because the manifest declares both
-  // 'local' and 'cloud' in its `transports` field, Gladys shows a standard
-  // "Prefer the local connection" toggle and sends the user's choice here.
-  // Read-only for the integration; defaults to true.
-  GLADYS_PREFER_LOCAL: true,
+// Bounds of the refresh interval, in seconds. Gladys polls at most once a
+// minute; the Home Assistant integration allows up to 15 minutes.
+export const MIN_REFRESH_INTERVAL = 60;
+export const MAX_REFRESH_INTERVAL = 900;
+
+// Keys of the stored Kwikset session. They are NOT in the config_schema: the
+// SDK keeps them as internal storage, never shown nor sent to the browser.
+export const SESSION_KEYS = {
+  EMAIL: 'session_email',
+  REFRESH_TOKEN: 'session_refresh_token',
+  REFRESH_TOKEN_SECONDARY: 'session_refresh_token_secondary',
 };
+
+// Defaults: they MUST match the `default` values of the manifest config_schema.
+export const DEFAULT_CONFIG = {
+  email: '',
+  password: '',
+  // Seconds between two reads of a lock (see createPoller in src/devices/index.js).
+  refresh_interval: 60,
+  // Battery level (%) under which the `battery_low` scene trigger fires.
+  battery_low_threshold: 20,
+};
+
+function clamp(value, min, max, fallback) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) {
+    return fallback;
+  }
+  return Math.min(max, Math.max(min, Math.round(number)));
+}
 
 /**
  * Merge the user config with the defaults.
  * @param {Record<string, unknown>} raw config returned by the SDK
  */
 export function normalizeConfig(raw = {}) {
+  const source = raw ?? {};
   return {
     ...DEFAULT_CONFIG,
-    ...raw,
-    // Force the types: config may arrive as strings from a form.
-    latitude: Number(raw.latitude ?? DEFAULT_CONFIG.latitude),
-    longitude: Number(raw.longitude ?? DEFAULT_CONFIG.longitude),
-    poll_frequency: Number(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
-    // The preference is a boolean; anything but an explicit false means true.
-    GLADYS_PREFER_LOCAL: raw.GLADYS_PREFER_LOCAL !== false,
+    email: String(source.email ?? DEFAULT_CONFIG.email).trim(),
+    password: String(source.password ?? DEFAULT_CONFIG.password),
+    refresh_interval: clamp(
+      source.refresh_interval,
+      MIN_REFRESH_INTERVAL,
+      MAX_REFRESH_INTERVAL,
+      DEFAULT_CONFIG.refresh_interval,
+    ),
+    battery_low_threshold: clamp(
+      source.battery_low_threshold,
+      5,
+      50,
+      DEFAULT_CONFIG.battery_low_threshold,
+    ),
+    session: {
+      email: source[SESSION_KEYS.EMAIL] || null,
+      refreshToken: source[SESSION_KEYS.REFRESH_TOKEN] || null,
+      refreshTokenSecondary: source[SESSION_KEYS.REFRESH_TOKEN_SECONDARY] || null,
+    },
+  };
+}
+
+/**
+ * The config keys that store a Kwikset session. An empty string clears a key:
+ * a plain string is what every core stores for any config value.
+ */
+export function sessionConfig({ email, refreshToken, refreshTokenSecondary } = {}) {
+  return {
+    [SESSION_KEYS.EMAIL]: email || '',
+    [SESSION_KEYS.REFRESH_TOKEN]: refreshToken || '',
+    [SESSION_KEYS.REFRESH_TOKEN_SECONDARY]: refreshTokenSecondary || '',
   };
 }
