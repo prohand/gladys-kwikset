@@ -4,100 +4,150 @@
   "name": "Kwikset",
   "description": {
     "en": "Kwikset smart locks: lock, unlock, status and battery",
-    "fr": "Intégration Kwikset pour Gladys Assistant.",
-    "de": "Kwikset-Integration für Gladys Assistant.",
-    "es": "Integración de Kwikset para Gladys Assistant."
+    "fr": "Serrures connectées Kwikset : verrouillage, déverrouillage, état et batterie",
+    "de": "Kwikset-Smart-Locks: verriegeln, entriegeln, Status und Akkustand",
+    "es": "Cerraduras inteligentes Kwikset: bloqueo, desbloqueo, estado y batería"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-kwikset:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-kwikset/main/cover.png",
   "categories": ["security"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
+  "countries": ["US", "CA"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Kwikset account",
+        "fr": "Compte Kwikset",
+        "de": "Kwikset-Konto",
+        "es": "Cuenta Kwikset"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Use the account of the Kwikset app. Save, then click \"Sign in\": Kwikset sends a verification code by SMS or e-mail, to type in \"Verify the code\". Your locks then show up in the Discovery tab.",
+        "fr": "Utilisez le compte de l'application Kwikset. Enregistrez, puis cliquez sur « Se connecter » : Kwikset envoie un code de vérification par SMS ou e-mail, à saisir dans « Valider le code ». Vos serrures apparaissent ensuite dans l'onglet Découverte.",
+        "de": "Verwenden Sie das Konto der Kwikset-App. Speichern Sie und klicken Sie auf „Anmelden“: Kwikset sendet einen Bestätigungscode per SMS oder E-Mail, den Sie unter „Code bestätigen“ eingeben. Ihre Schlösser erscheinen dann im Tab „Erkennung“.",
+        "es": "Use la cuenta de la aplicación Kwikset. Guarde y pulse «Iniciar sesión»: Kwikset envía un código de verificación por SMS o correo, que debe escribir en «Validar el código». Sus cerraduras aparecen después en la pestaña Descubrimiento."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.kwikset.com/smart-locks",
+          "label": {
+            "en": "Kwikset smart locks",
+            "fr": "Serrures connectées Kwikset",
+            "de": "Kwikset-Smart-Locks",
+            "es": "Cerraduras inteligentes Kwikset"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "email",
+      "type": "string",
+      "label": {
+        "en": "Kwikset account e-mail",
+        "fr": "E-mail du compte Kwikset",
+        "de": "E-Mail des Kwikset-Kontos",
+        "es": "Correo de la cuenta Kwikset"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "placeholder": {
+        "en": "e.g. me@example.com",
+        "fr": "ex. moi@exemple.fr",
+        "de": "z. B. ich@beispiel.de",
+        "es": "p. ej. yo@ejemplo.es"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Kwikset account password",
+        "fr": "Mot de passe du compte Kwikset",
+        "de": "Passwort des Kwikset-Kontos",
+        "es": "Contraseña de la cuenta Kwikset"
+      },
+      "required": true
     },
     {
-      "key": "poll_frequency",
+      "key": "refresh_interval",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often each lock is read from the Kwikset cloud, in seconds (60 to 900).",
+        "fr": "Fréquence de lecture de chaque serrure sur le cloud Kwikset, en secondes (60 à 900).",
+        "de": "Wie oft jedes Schloss aus der Kwikset-Cloud gelesen wird, in Sekunden (60 bis 900).",
+        "es": "Frecuencia de lectura de cada cerradura en la nube de Kwikset, en segundos (60 a 900)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
-      "max": 3600
+      "max": 900
+    },
+    {
+      "key": "battery_low_threshold",
+      "type": "number",
+      "label": {
+        "en": "Low battery threshold (%)",
+        "fr": "Seuil de batterie faible (%)",
+        "de": "Schwelle für niedrigen Akkustand (%)",
+        "es": "Umbral de batería baja (%)"
+      },
+      "description": {
+        "en": "The \"Battery low\" scene trigger fires when a lock goes below this level.",
+        "fr": "Le déclencheur « Batterie faible » se déclenche quand une serrure passe sous ce niveau.",
+        "de": "Der Szenen-Auslöser „Akku schwach“ wird ausgelöst, wenn ein Schloss unter diesen Wert fällt.",
+        "es": "El disparador «Batería baja» se activa cuando una cerradura baja de este nivel."
+      },
+      "required": false,
+      "default": 20,
+      "min": 5,
+      "max": 50
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
+      "key": "sign_in",
+      "label": {
+        "en": "Sign in",
+        "fr": "Se connecter",
+        "de": "Anmelden",
+        "es": "Iniciar sesión"
+      },
+      "timeout_seconds": 60
     },
     {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "verify_code",
+      "label": {
+        "en": "Verify the code",
+        "fr": "Valider le code",
+        "de": "Code bestätigen",
+        "es": "Validar el código"
+      },
+      "timeout_seconds": 60,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "key": "code",
+          "type": "string",
+          "label": {
+            "en": "Verification code",
+            "fr": "Code de vérification",
+            "de": "Bestätigungscode",
+            "es": "Código de verificación"
+          },
+          "placeholder": {
+            "en": "e.g. 123456",
+            "fr": "ex. 123456",
+            "de": "z. B. 123456",
+            "es": "p. ej. 123456"
+          },
           "required": true
         }
       ]
@@ -105,75 +155,292 @@
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "lock_state_changed",
+      "label": {
+        "en": "Lock operated outside Gladys",
+        "fr": "Serrure actionnée hors de Gladys",
+        "de": "Schloss außerhalb von Gladys betätigt",
+        "es": "Cerradura accionada fuera de Gladys"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A lock was locked, unlocked or jammed by the keypad, a key, the Kwikset app or auto-lock.",
+        "fr": "Une serrure a été verrouillée, déverrouillée ou s'est bloquée (clavier, clé, appli Kwikset, verrouillage auto).",
+        "de": "Ein Schloss wurde per Tastatur, Schlüssel, Kwikset-App oder Auto-Lock verriegelt, entriegelt oder blockiert.",
+        "es": "Una cerradura se bloqueó, desbloqueó o atascó por teclado, llave, app Kwikset o bloqueo automático."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Lock",
+            "fr": "Serrure",
+            "de": "Schloss",
+            "es": "Cerradura"
+          }
         },
         {
-          "key": "target",
+          "key": "state",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "locked",
+              "label": {
+                "en": "Locked",
+                "fr": "Verrouillée",
+                "de": "Verriegelt",
+                "es": "Bloqueada"
+              }
+            },
+            {
+              "value": "unlocked",
+              "label": {
+                "en": "Unlocked",
+                "fr": "Déverrouillée",
+                "de": "Entriegelt",
+                "es": "Desbloqueada"
+              }
+            },
+            {
+              "value": "jammed",
+              "label": { "en": "Jammed", "fr": "Coincée", "de": "Blockiert", "es": "Atascada" }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "state",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          }
+        },
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Lock name",
+            "fr": "Nom de la serrure",
+            "de": "Name des Schlosses",
+            "es": "Nombre de la cerradura"
+          }
+        }
+      ]
+    },
+    {
+      "key": "battery_low",
+      "label": {
+        "en": "Battery low",
+        "fr": "Batterie faible",
+        "de": "Akku schwach",
+        "es": "Batería baja"
+      },
+      "description": {
+        "en": "The battery of a lock went below the threshold set in the configuration.",
+        "fr": "La batterie d'une serrure est passée sous le seuil choisi dans la configuration.",
+        "de": "Der Akku eines Schlosses ist unter die in der Konfiguration gewählte Schwelle gefallen.",
+        "es": "La batería de una cerradura bajó del umbral elegido en la configuración."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Lock",
+            "fr": "Serrure",
+            "de": "Schloss",
+            "es": "Cerradura"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "battery",
+          "type": "number",
+          "label": {
+            "en": "Battery (%)",
+            "fr": "Batterie (%)",
+            "de": "Akku (%)",
+            "es": "Batería (%)"
+          }
+        },
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Lock name",
+            "fr": "Nom de la serrure",
+            "de": "Name des Schlosses",
+            "es": "Nombre de la cerradura"
+          }
+        }
+      ]
+    },
+    {
+      "key": "session_expired",
+      "label": {
+        "en": "Kwikset session expired",
+        "fr": "Session Kwikset expirée",
+        "de": "Kwikset-Sitzung abgelaufen",
+        "es": "Sesión de Kwikset caducada"
+      },
+      "description": {
+        "en": "Kwikset refused the session: the locks are no longer updated until you sign in again.",
+        "fr": "Kwikset a refusé la session : les serrures ne sont plus mises à jour jusqu'à la reconnexion.",
+        "de": "Kwikset hat die Sitzung abgelehnt: Die Schlösser werden bis zur erneuten Anmeldung nicht aktualisiert.",
+        "es": "Kwikset rechazó la sesión: las cerraduras no se actualizan hasta que vuelva a iniciar sesión."
+      },
+      "variables": [
+        {
+          "key": "email",
+          "type": "string",
+          "label": {
+            "en": "Kwikset account",
+            "fr": "Compte Kwikset",
+            "de": "Kwikset-Konto",
+            "es": "Cuenta Kwikset"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "lock_all_locks",
+      "label": {
+        "en": "Lock all Kwikset locks",
+        "fr": "Verrouiller toutes les serrures Kwikset",
+        "de": "Alle Kwikset-Schlösser verriegeln",
+        "es": "Bloquear todas las cerraduras Kwikset"
       },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
+      "description": {
+        "en": "Lock every lock of the account that is not locked yet.",
+        "fr": "Verrouille chaque serrure du compte qui ne l'est pas encore.",
+        "de": "Verriegelt jedes noch nicht verriegelte Schloss des Kontos.",
+        "es": "Bloquea cada cerradura de la cuenta que aún no lo está."
+      },
+      "timeout_seconds": 90,
       "outputs": [
         {
-          "key": "signalled",
+          "key": "locked_count",
+          "type": "number",
+          "label": {
+            "en": "Locks locked",
+            "fr": "Serrures verrouillées",
+            "de": "Verriegelte Schlösser",
+            "es": "Cerraduras bloqueadas"
+          }
+        },
+        {
+          "key": "failed_count",
+          "type": "number",
+          "label": {
+            "en": "Locks in error",
+            "fr": "Serrures en échec",
+            "de": "Schlösser mit Fehler",
+            "es": "Cerraduras con error"
+          }
+        },
+        {
+          "key": "all_locked",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "All locked",
+            "fr": "Toutes verrouillées",
+            "de": "Alle verriegelt",
+            "es": "Todas bloqueadas"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_locks",
+      "label": {
+        "en": "Refresh Kwikset locks",
+        "fr": "Rafraîchir les serrures Kwikset",
+        "de": "Kwikset-Schlösser aktualisieren",
+        "es": "Actualizar las cerraduras Kwikset"
+      },
+      "description": {
+        "en": "Read every lock now, to check before the next actions that all are locked.",
+        "fr": "Lit chaque serrure maintenant, pour vérifier avant la suite qu'elles sont verrouillées.",
+        "de": "Liest jedes Schloss sofort, um vor den nächsten Aktionen zu prüfen, ob alle verriegelt sind.",
+        "es": "Lee cada cerradura ahora, para comprobar antes de seguir que todas están bloqueadas."
+      },
+      "timeout_seconds": 90,
+      "outputs": [
+        {
+          "key": "all_locked",
+          "type": "boolean",
+          "label": {
+            "en": "All locked",
+            "fr": "Toutes verrouillées",
+            "de": "Alle verriegelt",
+            "es": "Todas bloqueadas"
+          }
+        },
+        {
+          "key": "unlocked_count",
+          "type": "number",
+          "label": {
+            "en": "Unlocked locks",
+            "fr": "Serrures déverrouillées",
+            "de": "Entriegelte Schlösser",
+            "es": "Cerraduras desbloqueadas"
+          }
+        },
+        {
+          "key": "jammed_count",
+          "type": "number",
+          "label": {
+            "en": "Jammed locks",
+            "fr": "Serrures coincées",
+            "de": "Blockierte Schlösser",
+            "es": "Cerraduras atascadas"
+          }
+        },
+        {
+          "key": "lowest_battery",
+          "type": "number",
+          "label": {
+            "en": "Lowest battery (%)",
+            "fr": "Batterie la plus faible (%)",
+            "de": "Niedrigster Akkustand (%)",
+            "es": "Batería más baja (%)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "kwikset_locks",
+      "label": {
+        "en": "Kwikset locks",
+        "fr": "Serrures Kwikset",
+        "de": "Kwikset-Schlösser",
+        "es": "Cerraduras Kwikset"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "State and battery of every lock, with \"Lock all\" and \"Refresh\" shortcuts.",
+        "fr": "État et batterie de chaque serrure, avec les raccourcis « Tout verrouiller » et « Rafraîchir ».",
+        "de": "Zustand und Akku jedes Schlosses, mit den Kurzbefehlen „Alle verriegeln“ und „Aktualisieren“.",
+        "es": "Estado y batería de cada cerradura, con los atajos «Bloquear todo» y «Actualizar»."
+      },
+      "icon": "lock",
+      "action_timeout_seconds": 90
     }
   ]
 }
