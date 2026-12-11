@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
 ### Added
 
 - First version of the Kwikset integration, created from the Gladys JavaScript template.
@@ -29,4 +31,5 @@ the notes of the version's GitHub Release.
 
 - The example code of the template (demo devices, Open-Meteo weather station) with its manifest entries, tests and documentation.
 
-[Unreleased]: https://github.com/prohand/gladys-kwikset/commits/main
+[Unreleased]: https://github.com/prohand/gladys-kwikset/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/prohand/gladys-kwikset/releases/tag/v1.1.0
